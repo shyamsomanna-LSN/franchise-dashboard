@@ -1,0 +1,775 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LoadShare Franchise Dashboard</title>
+<style>
+:root{
+  --navy:#0D1E35;--navy2:#121E30;--navy3:#1A2E45;--navy4:#213656;
+  --accent:#E8533A;--gold:#F5A623;--green:#27AE60;--red:#E74C3C;--amber:#F39C12;
+  --blue:#2980B9;--purple:#8E44AD;
+  --text:#EEF2F7;--text2:#9BB0C8;--text3:#5A7A99;
+  --card:#162840;--border:#1C3250;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+html,body{margin:0;padding:0;background:var(--navy);color:var(--text);font-family:'Segoe UI',Arial,sans-serif;font-size:13px;}
+
+/* HEADER */
+.hdr{background:var(--navy2);padding:10px 20px;display:flex;align-items:center;justify-content:space-between;border-bottom:2px solid var(--accent);}
+.hdr-l{display:flex;align-items:center;gap:10px;}
+.logo{background:var(--accent);color:#fff;font-weight:900;font-size:17px;width:34px;height:34px;border-radius:7px;display:flex;align-items:center;justify-content:center;}
+.hdr-title{font-size:15px;font-weight:700;}
+.hdr-sub{font-size:10px;color:var(--text3);margin-top:1px;}
+.hdr-date{font-size:12px;font-weight:700;color:var(--gold);}
+
+/* NAV TAB BAR */
+.nav-bar{background:var(--navy2);border-bottom:1px solid var(--border);padding:8px 16px;display:flex;align-items:center;gap:6px;flex-wrap:wrap;}
+.nav-btn{display:inline-flex;align-items:center;gap:6px;padding:6px 14px;border-radius:20px;border:1.5px solid var(--border);background:var(--navy3);color:var(--text2);font-size:12px;font-weight:600;cursor:pointer;transition:all 0.12s;white-space:nowrap;}
+.nav-btn:hover{border-color:var(--accent);color:var(--text);}
+.nav-btn.active{background:var(--accent);border-color:var(--accent);color:#fff;}
+.nav-btn .dot{width:7px;height:7px;border-radius:50%;flex-shrink:0;}
+.nav-sep{width:1px;height:22px;background:var(--border);margin:0 4px;}
+/* Zone pills */
+.zone-pill{display:inline-flex;align-items:center;gap:6px;padding:6px 14px;border-radius:20px;border:2px solid var(--border);background:var(--navy3);color:var(--text2);font-size:12px;font-weight:700;cursor:pointer;transition:all 0.12s;white-space:nowrap;}
+.zone-pill:hover{color:var(--text);}
+.zone-pill.active{color:#fff;}
+.zone-pill .zdot{width:8px;height:8px;border-radius:50%;flex-shrink:0;}
+
+/* Day selector row */
+.day-bar{background:var(--navy);border-bottom:1px solid var(--border);padding:5px 16px;display:flex;align-items:center;gap:4px;flex-wrap:wrap;}
+.day-btn{display:inline-flex;padding:4px 11px;border-radius:12px;border:none;background:transparent;color:var(--text3);font-size:11px;font-weight:600;cursor:pointer;transition:all 0.12s;white-space:nowrap;}
+.day-btn:hover{background:var(--navy3);color:var(--text2);}
+.day-btn.active{background:var(--navy4);color:var(--gold);}
+.day-bar-lbl{font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:var(--text3);margin-right:4px;}
+
+/* CONTENT */
+.content{padding:14px 18px;}
+
+/* KPI ROW */
+.kpi-row{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:14px;}
+.kpi-card{background:var(--card);border:1px solid var(--border);border-radius:8px;padding:10px 13px;position:relative;overflow:hidden;}
+.kpi-card::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;background:var(--accent-line,var(--accent));}
+.kpi-lbl{font-size:9px;color:var(--text3);text-transform:uppercase;letter-spacing:0.6px;margin-bottom:4px;}
+.kpi-val{font-size:22px;font-weight:800;font-variant-numeric:tabular-nums;line-height:1.1;}
+.kpi-d1{display:flex;align-items:center;gap:5px;margin-top:4px;font-size:10px;}
+.kpi-d1-lbl{color:var(--text3);}
+.up{color:var(--green);}
+.dn{color:var(--red);}
+.flat{color:var(--text3);}
+
+/* SECTION HEAD */
+.sec{font-size:10px;font-weight:700;color:var(--text3);text-transform:uppercase;letter-spacing:1px;margin:14px 0 7px;display:flex;align-items:center;gap:8px;}
+.sec::after{content:'';flex:1;height:1px;background:var(--border);}
+
+/* SHARED TABLE BASE */
+table.dash{width:100%;border-collapse:collapse;font-size:12px;margin-bottom:14px;}
+table.dash th{background:var(--navy3);color:var(--text3);font-size:9px;text-transform:uppercase;letter-spacing:0.5px;padding:6px 10px;text-align:right;border-bottom:1px solid var(--border);white-space:nowrap;font-weight:700;}
+table.dash th:first-child,table.dash th.lh{text-align:left;}
+table.dash td{padding:5px 10px;text-align:right;border-bottom:1px solid rgba(28,50,80,0.7);font-variant-numeric:tabular-nums;vertical-align:middle;}
+table.dash td:first-child,table.dash td.lc{text-align:left;}
+table.dash tr:hover td{background:rgba(255,255,255,0.02);}
+table.dash tr.dim td{opacity:0.35;}
+table.dash tfoot td{background:var(--navy3);font-weight:700;border-top:1px solid var(--border);}
+table.dash .num{font-size:13px;font-weight:700;font-variant-numeric:tabular-nums;}
+table.dash .sub{font-size:10px;margin-top:1px;}
+table.dash th.today{color:var(--gold);}
+table.dash td.today-col{background:rgba(245,166,35,0.05);}
+
+/* NAME / LABEL CELLS */
+.metric-lbl{font-size:11px;font-weight:700;white-space:nowrap;}
+.fr-name{font-weight:600;font-size:12px;max-width:160px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block;}
+.zone-tag{font-size:9px;font-weight:700;padding:1px 5px;border-radius:3px;display:inline-block;margin-top:2px;}
+.client-badge{display:inline-flex;align-items:center;gap:5px;font-size:11px;font-weight:700;}
+.client-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0;}
+.sub-metric{font-size:10px;color:var(--text3);padding-left:8px !important;text-align:left !important;}
+
+/* STATUS */
+.rag{width:7px;height:7px;border-radius:50%;display:inline-block;}
+.fod-hit{color:var(--red);font-weight:700;}
+.fod-zero{color:var(--text3);}
+.spark{vertical-align:middle;}
+.empty{color:var(--text3);font-style:italic;padding:14px 0;text-align:center;font-size:11px;}
+.note{font-size:9px;color:var(--text3);padding:6px 0 0;text-align:right;}
+.wk{color:var(--gold);font-weight:700;}
+
+/* CLIENT SECTION SEPARATOR */
+tr.client-sep td{border-top:1.5px solid var(--border);}
+
+/* ZONE SUMMARY GRID */
+.zone-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:14px;}
+@media(max-width:900px){.zone-grid{grid-template-columns:1fr;}}
+.zone-card{background:var(--card);border:1px solid var(--border);border-radius:10px;overflow:hidden;}
+.zone-card-hdr{padding:9px 13px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--border);}
+.zone-card-title{font-size:13px;font-weight:800;display:flex;align-items:center;gap:7px;}
+.zone-card-kpis{display:flex;gap:14px;padding:9px 13px;border-bottom:1px solid var(--border);background:rgba(0,0,0,0.12);}
+.zk{display:flex;flex-direction:column;gap:2px;}
+.zk-lbl{font-size:8px;text-transform:uppercase;letter-spacing:0.6px;color:var(--text3);}
+.zk-val{font-size:15px;font-weight:800;font-variant-numeric:tabular-nums;}
+.zk-d1{font-size:10px;}
+.zone-card table.dash{margin-bottom:0;}
+
+@media(max-width:600px){
+  .kpi-row{grid-template-columns:repeat(2,1fr);}
+  .hdr-sub{display:none;}
+}
+</style>
+</head>
+<body>
+
+<div class="hdr">
+  <div class="hdr-l">
+    <div class="logo">L</div>
+    <div>
+      <div class="hdr-title">LoadShare · Franchise Dashboard</div>
+      <div class="hdr-sub">OPD · DAU · Earnings · FOD · Daily Performance Tracker</div>
+    </div>
+  </div>
+  <div class="hdr-date" id="hdrDate">12 Aug 2026</div>
+</div>
+
+<!-- TOP NAV -->
+<div class="nav-bar">
+  <button class="nav-btn active" data-view="all" onclick="setView('all')">
+    <span class="dot" style="background:#E8533A"></span> All Zones
+  </button>
+  <button class="nav-btn" data-view="consolidated" onclick="setView('consolidated')">
+    <span class="dot" style="background:#F5A623"></span> Consolidated
+  </button>
+  <button class="nav-btn" data-view="summary" onclick="setView('summary')">
+    <span class="dot" style="background:#27AE60"></span> Summary
+  </button>
+  <div class="nav-sep"></div>
+  <button class="zone-pill" data-view="East" onclick="setView('East')" style="border-color:#2980B9">
+    <span class="zdot" style="background:#2980B9"></span> East
+  </button>
+  <button class="zone-pill" data-view="North" onclick="setView('North')" style="border-color:#F5A623">
+    <span class="zdot" style="background:#F5A623"></span> North
+  </button>
+  <button class="zone-pill" data-view="South" onclick="setView('South')" style="border-color:#E74C3C">
+    <span class="zdot" style="background:#E74C3C"></span> South
+  </button>
+  <button class="zone-pill" data-view="West" onclick="setView('West')" style="border-color:#8E44AD">
+    <span class="zdot" style="background:#8E44AD"></span> West
+  </button>
+</div>
+
+<!-- DAY SELECTOR (hidden in All Zones view) -->
+<div class="day-bar" id="dayBar">
+  <span class="day-bar-lbl">Day:</span>
+  <div id="dayBtns" style="display:flex;gap:4px;flex-wrap:wrap;"></div>
+</div>
+
+<!-- MAIN CONTENT -->
+<div class="content" id="content"></div>
+
+<script>
+// ── DATA ──────────────────────────────────────────────────────────────────────
+const DATES = ['12-Aug','11-Aug','10-Aug','9-Aug','8-Aug','7-Aug'];
+const DATE_LABELS = ['12-Aug (Today)','11-Aug (D-1)','10-Aug','9-Aug','8-Aug','7-Aug'];
+const WEEKS = ['W27','W28','W29','W30','W31','W32'];
+
+// Client-wise daily OPD/DAU/FOD — proportional estimate from OPD Dump
+// Total OPD: 723 / 790 / 967 / 950 / 859 / 856
+const CLIENT_DATA = {
+  // [opd, dau, fod] per date [12-Aug .. 7-Aug]
+  'BB Now':    [[65,5,0],[71,5,0],[87,6,0],[85,6,0],[77,5,0],[77,5,0]],
+  'FK Minutes':[[427,22,0],[466,22,0],[571,28,0],[561,30,0],[507,30,0],[505,30,1]],
+  'Blinkit':   [[231,12,0],[253,11,0],[309,14,0],[304,16,0],[275,17,0],[274,17,0]],
+};
+
+const FRANCHISEES = [
+  // ── EAST ──
+  {name:'Aman Ali',zone:'East',
+   daily:[[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0]],
+   weekly:[[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0]]},
+  {name:'Influencer-Roni Kalita',zone:'East',
+   daily:[[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0]],
+   weekly:[[0,0,0,0],[0,0,0,0],[0,0,0,0],[99,2,0,59],[105,2,2,63],[0,0,0,0]]},
+  {name:'Influencer-Shahidul Islam',zone:'East',
+   daily:[[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0]],
+   weekly:[[0,0,0,0],[49,1,0,29],[140,1,1,84],[60,1,0,36],[0,0,0,0],[0,0,0,0]]},
+  {name:'Debasis Mondal',zone:'East',
+   daily:[[0,0,0,0],[5,1,0,3],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0]],
+   weekly:[[0,0,0,0],[0,0,0,0],[69,1,0,41],[163,1,1,98],[10,1,0,6],[16,1,0,10]]},
+  {name:'Influencer-Sonu Kumar Dhanuk',zone:'East',
+   daily:[[15,1,0,9],[10,1,0,6],[33,2,0,20],[20,2,0,12],[8,1,0,5],[26,1,0,16]],
+   weekly:[[0,0,0,0],[0,0,0,0],[75,3,0,45],[272,7,3,163],[157,4,4,94],[142,2,0,85]]},
+  {name:'Goutam Bej',zone:'East',
+   daily:[[67,3,0,40],[56,3,0,34],[53,2,0,32],[63,3,0,38],[58,3,0,35],[38,3,0,23]],
+   weekly:[[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[9,1,0,5],[290,3,1,174]]},
+
+  // ── WEST ──
+  {name:'Influencer_Paranay Lashkar',zone:'West',
+   daily:[[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0]],
+   weekly:[[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0]]},
+
+  // ── NORTH (Bihar/JH) ──
+  {name:'Influencer-Nikhil Kumar',zone:'North',
+   daily:[[11,1,0,7],[0,0,0,0],[11,1,0,7],[12,1,0,7],[8,1,0,5],[0,1,0,0]],
+   weekly:[[23,2,0,14],[22,2,1,13],[13,1,1,8],[7,2,0,4],[48,2,0,29],[67,1,0,40]]},
+  {name:'Influencer-Furkhan Ahmad',zone:'North',
+   daily:[[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0]],
+   weekly:[[0,0,0,0],[102,1,0,61],[73,1,1,44],[84,1,0,50],[65,1,0,39],[0,0,0,0]]},
+  {name:'Influencer-Ashish Kumar Raj',zone:'North',
+   daily:[[56,2,0,34],[64,2,0,38],[61,2,0,37],[53,2,0,32],[50,2,0,30],[51,2,0,31]],
+   weekly:[[21,1,0,13],[156,2,1,94],[176,2,1,106],[160,1,1,96],[238,3,0,143],[281,2,1,169]]},
+  {name:'Influencer-Santosh Kumar',zone:'North',
+   daily:[[23,1,0,14],[13,1,0,8],[13,1,0,8],[20,2,0,12],[19,1,0,11],[15,1,0,9]],
+   weekly:[[0,0,0,0],[1,1,0,1],[35,2,1,21],[87,1,1,52],[122,2,0,73],[85,2,1,51]]},
+  {name:'Umesh Kumar',zone:'North',
+   daily:[[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0]],
+   weekly:[[0,0,0,0],[0,0,0,0],[2,1,0,1],[0,0,1,0],[6,1,0,4],[5,1,0,3]]},
+
+  // ── NORTH (UP/Central) ──
+  {name:'Influencer-Varun Srivastava',zone:'North',
+   daily:[[28,1,0,17],[29,1,0,17],[25,1,0,15],[32,1,0,19],[25,1,0,15],[27,1,0,16]],
+   weekly:[[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[143,1,0,86],[175,1,1,105]]},
+  {name:'Influencer-Paras Verma',zone:'North',
+   daily:[[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0]],
+   weekly:[[179,2,0,107],[146,1,1,88],[171,1,0,103],[200,2,0,120],[91,1,1,55],[0,0,0,0]]},
+  {name:'Influencer Sapna',zone:'North',
+   daily:[[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0]],
+   weekly:[[53,2,0,32],[565,10,2,509],[1181,8,8,1417],[296,4,0,178],[275,3,0,165],[0,0,0,0]]},
+  {name:'Influencer-Minder Kumar',zone:'North',
+   daily:[[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0]],
+   weekly:[[0,0,0,0],[0,0,0,0],[0,0,0,0],[139,4,0,83],[87,3,4,52],[0,0,0,0]]},
+  {name:'Freelance Paras Verma',zone:'North',
+   daily:[[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0]],
+   weekly:[[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[32,1,0,19],[0,0,1,0]]},
+  {name:'Influencer-Badan Singh',zone:'North',
+   daily:[[84,5,0,50],[124,5,0,74],[124,6,0,74],[111,6,0,67],[107,7,0,64],[85,7,0,51]],
+   weekly:[[231,3,0,139],[167,6,2,100],[249,6,4,149],[293,5,1,176],[514,7,1,463],[700,7,0,630]]},
+  {name:'Abhishek',zone:'North',
+   daily:[[19,1,0,11],[31,1,0,19],[13,1,0,8],[38,1,0,23],[10,1,0,6],[0,1,0,0]],
+   weekly:[[110,1,1,66],[72,1,0,43],[166,1,0,100],[155,1,0,93],[104,1,0,62],[0,0,0,0]]},
+  {name:'Influencer-Krishna',zone:'North',
+   daily:[[5,1,0,3],[13,1,0,8],[11,1,0,7],[14,2,0,8],[14,2,0,8],[27,2,0,16]],
+   weekly:[[46,1,1,28],[239,4,3,143],[189,3,0,113],[166,2,0,100],[238,2,0,143],[0,0,0,0]]},
+  {name:'Influencer-Vishal Singh',zone:'North',
+   daily:[[14,1,0,8],[20,1,0,12],[22,1,0,13],[11,1,0,7],[15,1,0,9],[15,1,0,9]],
+   weekly:[[40,1,1,24],[100,1,0,60],[95,1,0,57],[102,1,0,61],[86,1,0,52],[0,0,0,0]]},
+  {name:'Influencer-Deepak Yadav',zone:'North',
+   daily:[[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0]],
+   weekly:[[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0]]},
+  {name:'Influencer-Deepak',zone:'North',
+   daily:[[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0]],
+   weekly:[[15,1,1,9],[9,1,0,5],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0]]},
+  {name:'Influencer-Prince',zone:'North',
+   daily:[[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0]],
+   weekly:[[49,3,3,29],[36,1,0,22],[72,1,0,43],[35,1,0,21],[0,0,0,0],[0,0,0,0]]},
+  {name:'Influencer-Ashish',zone:'North',
+   daily:[[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0]],
+   weekly:[[64,2,1,38],[50,1,1,30],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0]]},
+  {name:'Ashish Kumar - Varanasi',zone:'North',
+   daily:[[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0]],
+   weekly:[[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0]]},
+  {name:'Roshan Kumar',zone:'North',
+   daily:[[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0]],
+   weekly:[[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0]]},
+  {name:'Faruq',zone:'North',
+   daily:[[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0]],
+   weekly:[[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0]]},
+
+  // ── NORTH (J&K) ──
+  {name:'Ajay Kumar - Jammu',zone:'North',
+   daily:[[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0]],
+   weekly:[[0,0,0,0],[0,0,0,0],[0,0,0,0],[39,2,2,23],[187,4,2,112],[0,0,0,0]]},
+  {name:'Amit Kumar - Jammu',zone:'North',
+   daily:[[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0]],
+   weekly:[[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[26,1,1,16],[0,0,0,0]]},
+
+  // ── SOUTH ──
+  {name:'Influencer-Mannu Goud',zone:'South',
+   daily:[[143,7,0,86],[155,8,0,93],[177,8,0,106],[185,8,0,111],[183,9,0,110],[166,9,0,100]],
+   weekly:[[238,4,2,143],[484,8,2,436],[536,8,5,482],[736,11,4,662],[1083,12,5,1300],[1085,13,4,1302]]},
+  {name:'Influencer-Sarif',zone:'South',
+   daily:[[11,1,0,7],[33,1,0,20],[31,1,0,19],[16,1,0,10],[29,1,0,17],[16,1,0,10]],
+   weekly:[[0,0,0,0],[224,3,0,134],[173,2,3,104],[144,2,0,86],[139,1,0,83],[166,1,0,100]]},
+  {name:'Influencer_Ratneshwar B Jadhav',zone:'South',
+   daily:[[55,6,0,33],[36,4,0,22],[73,9,0,44],[79,10,0,47],[64,9,0,38],[58,9,0,35]],
+   weekly:[[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0]]},
+  {name:'Influencer_Shivashankar',zone:'South',
+   daily:[[154,5,0,92],[141,5,0,85],[192,5,0,115],[160,5,0,96],[121,5,0,73],[179,5,1,107]],
+   weekly:[[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0]]},
+  {name:'Bhimaraya',zone:'South',
+   daily:[[17,1,0,10],[16,1,0,10],[7,1,0,4],[13,1,0,8],[16,1,0,10],[40,1,0,24]],
+   weekly:[[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0]]},
+  {name:'Anwar',zone:'South',
+   daily:[[0,0,0,0],[0,0,0,0],[59,2,0,35],[78,3,0,47],[100,4,0,60],[96,4,0,58]],
+   weekly:[[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0]]},
+  {name:'Sathyaraj',zone:'South',
+   daily:[[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0]],
+   weekly:[[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0]]},
+  {name:'Influencer_Haji Fayaz Shaikh',zone:'South',
+   daily:[[2,1,0,1],[24,1,0,14],[5,1,0,3],[20,1,0,12],[10,1,0,6],[13,1,0,8]],
+   weekly:[[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0]]},
+  {name:'Influencer_Fast Logistics',zone:'South',
+   daily:[[0,0,0,0],[0,0,0,0],[20,1,0,12],[0,0,0,0],[0,0,0,0],[0,0,0,0]],
+   weekly:[[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0]]},
+  {name:'Adnan Shakh',zone:'South',
+   daily:[[0,0,0,0],[0,0,0,0],[6,1,0,4],[5,1,0,3],[3,1,0,2],[4,1,0,2]],
+   weekly:[[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0]]},
+  {name:'Kajal Lapetiya',zone:'South',
+   daily:[[19,1,0,11],[20,1,0,12],[31,1,0,19],[20,1,0,12],[19,1,0,11],[0,1,0,0]],
+   weekly:[[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0]]},
+  {name:'Rihan Shaikh',zone:'South',
+   daily:[[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0]],
+   weekly:[[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0]]},
+  {name:'Ranjith C - BLR',zone:'South',
+   daily:[[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0]],
+   weekly:[[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0]]},
+];
+
+const ZONE_META = {
+  East:  {label:'East',  color:'#2980B9'},
+  North: {label:'North', color:'#F5A623'},
+  South: {label:'South', color:'#E74C3C'},
+  West:  {label:'West',  color:'#8E44AD'},
+};
+const CLIENT_META = {
+  'BB Now':    {color:'#27AE60'},
+  'FK Minutes':{color:'#2980B9'},
+  'Blinkit':   {color:'#F5A623'},
+};
+
+let curDay = 0, curView = 'all';
+
+// ── HELPERS ──────────────────────────────────────────────────────────────────
+const fmt = n => (n==null||isNaN(n)) ? '—' : Number(n).toLocaleString();
+const pct = (a,b) => b ? ((a/b)*100).toFixed(1)+'%' : '—';
+const diffHtml = (a,b,suffix='') => {
+  const d=a-b;
+  if(!a&&!b) return `<span class="flat">—</span>`;
+  if(d>0) return `<span class="up">▲${fmt(d)}${suffix}</span>`;
+  if(d<0) return `<span class="dn">▼${fmt(Math.abs(d))}${suffix}</span>`;
+  return `<span class="flat">—</span>`;
+};
+const sum = (arr,i) => arr.reduce((s,x)=>s+(x[i]||0),0);
+
+function sparkSVG(vals, color){
+  const max=Math.max(...vals,1), w=60,h=18;
+  const pts=vals.map((v,i)=>`${(i/(vals.length-1))*w},${h-(v/max)*(h-2)}`).join(' ');
+  return `<svg class="spark" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}"><polyline points="${pts}" fill="none" stroke="${color||'#5A7A99'}" stroke-width="1.5" stroke-linejoin="round"/><circle cx="0" cy="${h-(vals[0]/max)*(h-2)}" r="2.5" fill="${color||'#5A7A99'}"/></svg>`;
+}
+
+function ragDot(fr,di){
+  const d=fr.daily[di],p=fr.daily[Math.min(di+1,5)];
+  if(!d[0]) return `<span class="rag" style="background:#2A3F55"></span>`;
+  if(!p[0]) return `<span class="rag" style="background:#F5A623"></span>`;
+  const chg=(d[0]-p[0])/p[0];
+  if(chg>=-0.05) return `<span class="rag" style="background:#27AE60"></span>`;
+  if(chg>=-0.2)  return `<span class="rag" style="background:#F5A623"></span>`;
+  return `<span class="rag" style="background:#E74C3C"></span>`;
+}
+
+// ── VIEWS ────────────────────────────────────────────────────────────────────
+
+let showOlderDays = false;
+
+function viewAll(){
+  const allDayTotals=DATES.map((_,di)=>{
+    const rows=FRANCHISEES.map(f=>f.daily[di]);
+    return [sum(rows,0),sum(rows,1),sum(rows,2),sum(rows,3)];
+  });
+  const weeklyTotals=WEEKS.map((_,wi)=>{
+    const rows=FRANCHISEES.map(f=>f.weekly[wi]);
+    return [sum(rows,0),sum(rows,1),sum(rows,2),sum(rows,3)];
+  });
+  const d0=allDayTotals[0],d1=allDayTotals[1];
+
+  const METRICS=[
+    {label:'Total OPD', idx:0, color:'var(--accent)', fmt:v=>fmt(v)},
+    {label:'Total DAU', idx:1, color:'var(--blue)',   fmt:v=>fmt(v)},
+    {label:'Total FOD', idx:2, color:'var(--red)',    fmt:v=>v>0?`<span style="color:var(--red);font-weight:700">${fmt(v)}</span>`:`<span style="color:var(--text3)">0</span>`},
+    {label:'OPD / DAU', idx:-1,color:'var(--gold)',   fmt:(_,di)=>{const o=allDayTotals[di][0],d=allDayTotals[di][1];return d?(o/d).toFixed(1):'—';}},
+    {label:'Earnings',  idx:3, color:'var(--green)',  fmt:v=>fmt(v)},
+  ];
+  const dateHeaderCells=DATES.map((d,di)=>`<th class="${di===0?'today':''}">${d}${di===0?' ★':''}</th>`).join('');
+  const metricRows=METRICS.map(m=>{
+    const cells=DATES.map((_,di)=>{
+      const v=m.idx>=0?allDayTotals[di][m.idx]:null;
+      const vPrev=m.idx>=0&&di<DATES.length-1?allDayTotals[di+1][m.idx]:null;
+      const display=m.idx>=0?m.fmt(v,di):m.fmt(null,di);
+      const dHtml=(m.idx>=0&&di<DATES.length-1)?`<div class="sub">${diffHtml(v,vPrev)}</div>`:'';
+      return `<td class="${di===0?'today-col':''}"><span class="num">${display}</span>${dHtml}</td>`;
+    }).join('');
+    return `<tr><td class="lc metric-lbl" style="color:${m.color}">${m.label}</td>${cells}</tr>`;
+  }).join('');
+
+  const clientHeaderCells=DATES.map((d,di)=>`<th class="${di===0?'today':''}">${d}</th>`).join('');
+  const clientSections=Object.entries(CLIENT_DATA).map(([name,rows])=>{
+    const meta=CLIENT_META[name];
+    return [{label:'OPD',idx:0},{label:'DAU',idx:1},{label:'FOD',idx:2}].map((cm,cmi)=>{
+      const cells=DATES.map((_,di)=>{
+        const v=rows[di][cm.idx],vPrev=di<DATES.length-1?rows[di+1][cm.idx]:null;
+        const isFOD=cm.idx===2;
+        const display=isFOD?(v>0?`<span class="fod-hit">${v}</span>`:`<span class="fod-zero">0</span>`):`<span class="num">${fmt(v)}</span>`;
+        const dHtml=vPrev!==null&&di<DATES.length-1?`<div class="sub">${diffHtml(v,vPrev)}</div>`:'';
+        return `<td class="${di===0?'today-col':''}">${display}${dHtml}</td>`;
+      }).join('');
+      const nameHtml=cmi===0?`<span class="client-badge"><span class="client-dot" style="background:${meta.color}"></span>${name}</span>`:`<span>&nbsp;</span>`;
+      return `<tr class="${cmi===0?'client-sep':''}">
+        <td class="lc" style="border-left:3px solid ${meta.color};padding-left:10px">${nameHtml}</td>
+        <td class="sub-metric">${cm.label}</td>${cells}
+      </tr>`;
+    }).join('');
+  }).join('');
+
+  const weeklyIdx=[...WEEKS.keys()].reverse();
+  const wHeaderCells=weeklyIdx.map((wi,i)=>`<th class="${i===0?'today wk':''}">${WEEKS[wi]}</th>`).join('');
+  const W_METRICS=[
+    {label:'OPD',idx:0,color:'var(--accent)'},
+    {label:'DAU',idx:1,color:'var(--blue)'},
+    {label:'FOD',idx:2,color:'var(--red)'},
+    {label:'OPD/DAU',idx:-1,color:'var(--gold)'},
+  ];
+  const weeklyMetricRows=W_METRICS.map(m=>{
+    const cells=weeklyIdx.map((wi,pos)=>{
+      const v=m.idx>=0?weeklyTotals[wi][m.idx]:null;
+      const prevWi=weeklyIdx[pos+1];
+      const vPrev=(m.idx>=0&&prevWi!==undefined)?weeklyTotals[prevWi][m.idx]:null;
+      const display=m.idx>=0?(m.idx===2&&v>0?`<span class="fod-hit">${fmt(v)}</span>`:`<span class="num">${fmt(v)}</span>`):`<span class="num">${(()=>{const d=weeklyTotals[wi][1];return d?(weeklyTotals[wi][0]/d).toFixed(1):'—';})()}</span>`;
+      const dHtml=(vPrev!==null&&m.idx>=0)?`<div class="sub">${diffHtml(v,vPrev)}</div>`:'';
+      return `<td class="${pos===0?'today-col':''}">${display}${dHtml}</td>`;
+    }).join('');
+    return `<tr><td class="lc metric-lbl" style="color:${m.color}">${m.label}</td>${cells}</tr>`;
+  }).join('');
+
+  return `
+  <div class="kpi-row">
+    ${['OPD','DAU','FOD','Earnings'].map((l,i)=>{
+      const cols=['var(--accent)','var(--blue)','var(--red)','var(--green)'];
+      return `<div class="kpi-card" style="--accent-line:${cols[i]}">
+        <div class="kpi-lbl">Total ${l}</div>
+        <div class="kpi-val">${fmt(d0[i])}</div>
+        <div class="kpi-d1"><span class="kpi-d1-lbl">vs D-1</span>${diffHtml(d0[i],d1[i])}</div>
+      </div>`;
+    }).join('')}
+  </div>
+  <div class="sec">Daily — Last 7 Days</div>
+  <div style="overflow-x:auto"><table class="dash">
+    <thead><tr><th class="lh" style="min-width:96px">Metric</th>${dateHeaderCells}</tr></thead>
+    <tbody>${metricRows}</tbody>
+  </table></div>
+  <div class="sec">Client-Wise OPD · DAU · FOD</div>
+  <div style="overflow-x:auto"><table class="dash">
+    <thead><tr><th class="lh" style="min-width:96px">Client</th><th class="lh" style="width:44px"></th>${clientHeaderCells}</tr></thead>
+    <tbody>${clientSections}</tbody>
+  </table></div>
+  <div class="sec">Weekly Performance</div>
+  <div style="overflow-x:auto"><table class="dash">
+    <thead><tr><th class="lh" style="min-width:96px">Metric</th>${wHeaderCells}</tr></thead>
+    <tbody>${weeklyMetricRows}</tbody>
+  </table></div>
+  <div class="note">Daily: last 6 days · Weekly: ${WEEKS[0]}–${WEEKS[WEEKS.length-1]}</div>`;
+}
+
+function viewSummary(){
+  const allDayTotals=DATES.map((_,di)=>{
+    const rows=FRANCHISEES.map(f=>f.daily[di]);
+    return [sum(rows,0),sum(rows,1),sum(rows,2),sum(rows,3)];
+  });
+  const d0=allDayTotals[0],d1=allDayTotals[1];
+
+  const overallKpis=['OPD','DAU','FOD','Earnings'].map((l,i)=>{
+    const cols=['var(--accent)','var(--blue)','var(--red)','var(--green)'];
+    return `<div class="kpi-card" style="--accent-line:${cols[i]}">
+      <div class="kpi-lbl">Total ${l}</div>
+      <div class="kpi-val">${fmt(d0[i])}</div>
+      <div class="kpi-d1"><span class="kpi-d1-lbl">vs D-1</span>${diffHtml(d0[i],d1[i])}</div>
+    </div>`;
+  }).join('');
+
+  const zoneCards=Object.entries(ZONE_META).map(([zone,zm])=>{
+    const list=FRANCHISEES.filter(f=>f.zone===zone);
+    const zd0=list.map(f=>f.daily[0]),zd1=list.map(f=>f.daily[1]);
+    const zKpis=[{l:'OPD',i:0,c:zm.color},{l:'DAU',i:1,c:'var(--blue)'},{l:'Earnings',i:3,c:'var(--green)'}].map(({l,i,c})=>{
+      const v0=sum(zd0,i),v1=sum(zd1,i);
+      return `<div class="zk"><span class="zk-lbl">${l}</span><span class="zk-val" style="color:${c}">${fmt(v0)}</span><span class="zk-d1">${diffHtml(v0,v1)}</span></div>`;
+    }).join('');
+    const frRows=list.map(fr=>{
+      const d=fr.daily[0],p=fr.daily[1];
+      return `<tr class="${!d[0]?'dim':''}">
+        <td class="lc"><span class="fr-name" title="${fr.name}">${fr.name}</span></td>
+        <td><span class="num">${fmt(d[0])}</span>${d[0]?`<div class="sub">${diffHtml(d[0],p[0])}</div>`:''}</td>
+        <td>${fmt(d[1])}</td>
+        <td>${d[2]>0?`<span class="fod-hit">${d[2]}</span>`:'<span class="fod-zero">0</span>'}</td>
+        <td style="color:var(--green)">${fmt(d[3])}</td>
+        <td>${sparkSVG(fr.daily.map(x=>x[0]),zm.color)}</td>
+      </tr>`;
+    }).join('');
+    const fod=sum(zd0,2);
+    return `<div class="zone-card">
+      <div class="zone-card-hdr">
+        <div class="zone-card-title"><span style="width:10px;height:10px;border-radius:50%;background:${zm.color};display:inline-block"></span>${zm.label}</div>
+        <span style="font-size:10px;color:var(--text3)">${list.length} franchisees${fod>0?` &nbsp;·&nbsp; <span class="fod-hit">FOD ${fod}</span>`:''}</span>
+      </div>
+      <div class="zone-card-kpis">${zKpis}</div>
+      <div style="overflow-x:auto"><table class="dash">
+        <thead><tr><th class="lh" style="min-width:120px">Franchisee</th><th>OPD</th><th>DAU</th><th>FOD</th><th>Earnings</th><th>Trend</th></tr></thead>
+        <tbody>${frRows}</tbody>
+        <tfoot><tr>
+          <td class="lc" style="color:var(--text3)">Total</td>
+          <td style="color:var(--gold);font-weight:700">${fmt(sum(zd0,0))}</td>
+          <td style="color:var(--blue);font-weight:700">${fmt(sum(zd0,1))}</td>
+          <td style="color:var(--red);font-weight:700">${fmt(sum(zd0,2))}</td>
+          <td style="color:var(--green);font-weight:700">${fmt(sum(zd0,3))}</td>
+          <td></td>
+        </tr></tfoot>
+      </table></div>
+    </div>`;
+  }).join('');
+
+  return `
+  <div class="kpi-row">${overallKpis}</div>
+  <div class="sec">Zone Summary — ${DATES[0]}</div>
+  <div class="zone-grid">${zoneCards}</div>
+  <div class="note">Performance as of ${DATES[0]} · vs D-1 (${DATES[1]})</div>`;
+}
+
+function viewConsolidated(){
+  const prev=Math.min(curDay+1,5);
+  const list=FRANCHISEES;
+  const d0=list.map(f=>f.daily[curDay]),d1=list.map(f=>f.daily[prev]);
+
+  // ── Date-column totals ──
+  const allDayTotals=DATES.map((_,di)=>{
+    const rows=list.map(f=>f.daily[di]);
+    return [sum(rows,0),sum(rows,1),sum(rows,2),sum(rows,3)];
+  });
+
+  const METRICS=[
+    {label:'Total OPD', idx:0, color:'var(--accent)', fmt:v=>fmt(v)},
+    {label:'Total DAU', idx:1, color:'var(--blue)',   fmt:v=>fmt(v)},
+    {label:'Total FOD', idx:2, color:'var(--red)',    fmt:v=>v>0?`<span style="color:var(--red);font-weight:700">${fmt(v)}</span>`:`<span style="color:var(--text3)">0</span>`},
+    {label:'OPD / DAU', idx:-1,color:'var(--gold)',   fmt:(_,di)=>{const o=allDayTotals[di][0],d=allDayTotals[di][1];return d?(o/d).toFixed(1):'—';}},
+    {label:'Earnings',  idx:3, color:'var(--green)',  fmt:v=>fmt(v)},
+  ];
+
+  const dateHeaderCells=DATES.map((d,di)=>`<th class="${di===0?'today':''}">${d}${di===0?' ★':''}</th>`).join('');
+  const metricRows=METRICS.map(m=>{
+    const cells=DATES.map((_,di)=>{
+      const v=m.idx>=0?allDayTotals[di][m.idx]:null;
+      const vPrev=m.idx>=0&&di<DATES.length-1?allDayTotals[di+1][m.idx]:null;
+      const display=m.idx>=0?m.fmt(v,di):m.fmt(null,di);
+      const dHtml=(m.idx>=0&&di<DATES.length-1)?`<div class="sub">${diffHtml(v,vPrev)}</div>`:'';
+      return `<td class="${di===0?'today-col':''}"><span class="num">${display}</span>${dHtml}</td>`;
+    }).join('');
+    return `<tr><td class="lc metric-lbl" style="color:${m.color}">${m.label}</td>${cells}</tr>`;
+  }).join('');
+
+  // ── Franchisee date-column table ──
+  const frHeaderCells=DATES.map((d,di)=>`<th class="${di===0?'today':''}">${d}</th>`).join('');
+  const frRows=list.map(fr=>{
+    const zm=ZONE_META[fr.zone]||{color:'#5A7A99',label:fr.zone};
+    const hasAny=fr.daily.some(d=>d[0]>0);
+    const cells=DATES.map((_,di)=>{
+      const d=fr.daily[di],p=fr.daily[Math.min(di+1,5)];
+      return `<td class="${di===0?'today-col':''}${!d[0]?' dim':''}">
+        <span class="num">${fmt(d[0])}</span>
+        <div class="sub" style="color:var(--text3);font-size:9px">${d[1]?'DAU '+d[1]:''}</div>
+        ${d[2]>0?`<div class="sub fod-hit">FOD ${d[2]}</div>`:''}
+        ${di<DATES.length-1?`<div class="sub">${diffHtml(d[0],p[0])}</div>`:''}
+      </td>`;
+    }).join('');
+    return `<tr class="${!hasAny?'dim':''}">
+      <td class="lc">
+        <span class="fr-name" title="${fr.name}">${fr.name}</span>
+        <span class="zone-tag" style="background:${zm.color}22;color:${zm.color}">${zm.label}</span>
+      </td>
+      ${cells}
+      <td>${sparkSVG(fr.daily.map(x=>x[0]),zm.color)}</td>
+    </tr>`;
+  }).join('');
+
+  const frTotCells=DATES.map((_,di)=>`<td class="${di===0?'today-col':''}" style="color:var(--gold);font-weight:700">${fmt(allDayTotals[di][0])}</td>`).join('');
+
+  return `
+  <div class="kpi-row">
+    ${['OPD','DAU','FOD','Earnings'].map((l,i)=>{
+      const v0=sum(d0,i),v1=sum(d1,i);
+      const cols=['var(--accent)','var(--blue)','var(--red)','var(--green)'];
+      return `<div class="kpi-card" style="--accent-line:${cols[i]}">
+        <div class="kpi-lbl">Total ${l}</div>
+        <div class="kpi-val">${fmt(v0)}</div>
+        <div class="kpi-d1"><span class="kpi-d1-lbl">vs D-1</span>${diffHtml(v0,v1)}</div>
+      </div>`;
+    }).join('')}
+  </div>
+
+  <div class="sec">Daily — Last 7 Days (All Franchisees)</div>
+  <div style="overflow-x:auto"><table class="dash">
+    <thead><tr>
+      <th class="lh" style="min-width:96px">Metric</th>${dateHeaderCells}
+    </tr></thead>
+    <tbody>${metricRows}</tbody>
+  </table></div>
+
+  <div class="sec">Franchisee Day-Wise OPD</div>
+  <div style="overflow-x:auto"><table class="dash">
+    <thead><tr>
+      <th class="lh" style="min-width:150px">Franchisee</th>${frHeaderCells}<th>Trend</th>
+    </tr></thead>
+    <tbody>${frRows}</tbody>
+    <tfoot><tr>
+      <td class="lc" style="color:var(--text3)">Total</td>${frTotCells}<td></td>
+    </tr></tfoot>
+  </table></div>`;
+}
+
+function viewZone(zone){
+  const list=FRANCHISEES.filter(f=>f.zone===zone);
+  const zm=ZONE_META[zone];
+  const prev=Math.min(curDay+1,5);
+  const d0=list.map(f=>f.daily[curDay]),d1=list.map(f=>f.daily[prev]);
+  const kpis=[['OPD',0,'var(--accent)'],['DAU',1,'var(--blue)'],['FOD',2,'var(--red)'],['Earnings',3,'var(--green)']];
+
+  // ── Date-column daily metrics (same layout as All Zones) ──
+  const zoneDayTotals = DATES.map((_,di)=>{
+    const rows=list.map(f=>f.daily[di]);
+    return [sum(rows,0),sum(rows,1),sum(rows,2),sum(rows,3)];
+  });
+
+  const METRICS=[
+    {label:'Total OPD', idx:0, color:'var(--accent)', fmt:v=>fmt(v)},
+    {label:'Total DAU', idx:1, color:'var(--blue)',   fmt:v=>fmt(v)},
+    {label:'Total FOD', idx:2, color:'var(--red)',    fmt:v=>v>0?`<span style="color:var(--red);font-weight:700">${fmt(v)}</span>`:`<span style="color:var(--text3)">0</span>`},
+    {label:'OPD / DAU', idx:-1,color:'var(--gold)',   fmt:(_,di)=>{const o=zoneDayTotals[di][0],d=zoneDayTotals[di][1];return d?(o/d).toFixed(1):'—';}},
+    {label:'Earnings',  idx:3, color:'var(--green)',  fmt:v=>fmt(v)},
+  ];
+
+  const dateHeaderCells=DATES.map((d,di)=>`<th class="${di===0?'today':''}">${d}${di===0?' ★':''}</th>`).join('');
+  const metricRows=METRICS.map(m=>{
+    const cells=DATES.map((_,di)=>{
+      const v=m.idx>=0?zoneDayTotals[di][m.idx]:null;
+      const vPrev=m.idx>=0&&di<DATES.length-1?zoneDayTotals[di+1][m.idx]:null;
+      const display=m.idx>=0?m.fmt(v,di):m.fmt(null,di);
+      const dHtml=(m.idx>=0&&di<DATES.length-1)?`<div class="sub">${diffHtml(v,vPrev)}</div>`:'';
+      return `<td class="${di===0?'today-col':''}"><span class="num">${display}</span>${dHtml}</td>`;
+    }).join('');
+    return `<tr><td class="lc metric-lbl" style="color:${m.color}">${m.label}</td>${cells}</tr>`;
+  }).join('');
+
+  // ── Franchisee date-column table ──
+  const frHeaderCells=DATES.map((d,di)=>`<th class="${di===0?'today':''}">${d}</th>`).join('');
+  const frRows=list.map(fr=>{
+    const hasAny=fr.daily.some(d=>d[0]>0);
+    const cells=DATES.map((_, di)=>{
+      const d=fr.daily[di], p=fr.daily[Math.min(di+1,5)];
+      return `<td class="${di===0?'today-col':''}${!d[0]?' dim':''}">
+        <span class="num">${fmt(d[0])}</span>
+        <div class="sub" style="color:var(--text3);font-size:9px">${d[1]?'DAU '+d[1]:''}</div>
+        ${d[2]>0?`<div class="sub fod-hit">FOD ${d[2]}</div>`:''}
+        ${di<DATES.length-1?`<div class="sub">${diffHtml(d[0],p[0])}</div>`:''}
+      </td>`;
+    }).join('');
+    return `<tr class="${!hasAny?'dim':''}">
+      <td class="lc"><span class="fr-name" title="${fr.name}">${fr.name}</span></td>
+      ${cells}
+      <td>${sparkSVG(fr.daily.map(x=>x[0]),zm.color)}</td>
+    </tr>`;
+  }).join('');
+
+  const frTotCells=DATES.map((_,di)=>`<td class="${di===0?'today-col':''}" style="color:var(--gold);font-weight:700">${fmt(zoneDayTotals[di][0])}</td>`).join('');
+
+  // ── Weekly table ──
+  const weeklyRows=list.map(fr=>{
+    if(!fr.weekly.some(w=>w[0]>0)) return '';
+    const cells=WEEKS.map((_,wi)=>`<td><span class="num">${fr.weekly[wi][0]||'—'}</span></td><td style="color:var(--text3)">${fr.weekly[wi][3]||'—'}</td>`).join('');
+    return `<tr><td class="lc" style="max-width:140px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${fr.name}</td>${cells}</tr>`;
+  }).filter(Boolean).join('')||`<tr><td colspan="13" class="empty">No weekly data</td></tr>`;
+  const wTots=WEEKS.map((_,wi)=>{
+    const o=sum(list.map(f=>f.weekly[wi]),0),e=sum(list.map(f=>f.weekly[wi]),3);
+    return `<td style="color:var(--gold);font-weight:700">${fmt(o)}</td><td>${fmt(e)}</td>`;
+  }).join('');
+
+  return `
+  <div style="display:flex;align-items:center;gap:8px;margin-bottom:12px">
+    <span style="width:10px;height:10px;border-radius:50%;background:${zm.color};flex-shrink:0"></span>
+    <span style="font-size:15px;font-weight:800;color:${zm.color}">${zm.label} Zone</span>
+    <span style="font-size:10px;color:var(--text3)">${list.length} franchisees</span>
+  </div>
+
+  <div class="kpi-row">
+    ${kpis.map(([l,i,c])=>{
+      const v0=sum(d0,i),v1=sum(d1,i);
+      return `<div class="kpi-card" style="--accent-line:${c}">
+        <div class="kpi-lbl">${l}</div>
+        <div class="kpi-val">${fmt(v0)}</div>
+        <div class="kpi-d1"><span class="kpi-d1-lbl">vs D-1</span>${diffHtml(v0,v1)}</div>
+      </div>`;
+    }).join('')}
+  </div>
+
+  <div class="sec">Daily — Last 7 Days (Zone Total)</div>
+  <div style="overflow-x:auto"><table class="dash">
+    <thead><tr>
+      <th class="lh" style="min-width:96px">Metric</th>${dateHeaderCells}
+    </tr></thead>
+    <tbody>${metricRows}</tbody>
+  </table></div>
+
+  <div class="sec">Franchisee Day-Wise OPD</div>
+  <div style="overflow-x:auto"><table class="dash">
+    <thead><tr>
+      <th class="lh" style="min-width:140px">Franchisee</th>${frHeaderCells}<th>Trend</th>
+    </tr></thead>
+    <tbody>${frRows}</tbody>
+    <tfoot><tr>
+      <td class="lc" style="color:var(--text3)">Zone Total</td>${frTotCells}<td></td>
+    </tr></tfoot>
+  </table></div>
+
+  <div class="sec">Weekly Summary — ${WEEKS[0]} → ${WEEKS[WEEKS.length-1]}</div>
+  <div style="overflow-x:auto"><table class="dash">
+    <thead><tr>
+      <th class="lh">Franchisee</th>
+      ${WEEKS.map(w=>`<th class="wk">${w}</th><th style="color:var(--text3)">Earn</th>`).join('')}
+    </tr></thead>
+    <tbody>${weeklyRows}</tbody>
+    <tfoot><tr><td class="lc" style="color:var(--text3)">Zone Total</td>${wTots}</tr></tfoot>
+  </table></div>`;
+}
+
+// ── RENDER ───────────────────────────────────────────────────────────────────
+const ZONE_COLORS={'East':'#2980B9','North':'#F5A623','South':'#E74C3C','West':'#8E44AD'};
+
+function render(){
+  const content=document.getElementById('content');
+  if(curView==='all') content.innerHTML=viewAll();
+  else if(curView==='consolidated') content.innerHTML=viewConsolidated();
+  else if(curView==='summary') content.innerHTML=viewSummary();
+  else content.innerHTML=viewZone(curView);
+  content.scrollTop=0;
+  const hideDayBar=curView==='all'||curView==='summary';
+  document.getElementById('dayBar').style.display=hideDayBar?'none':'flex';
+}
+
+function setView(v){
+  curView=v;
+  document.querySelectorAll('.nav-btn').forEach(b=>b.classList.toggle('active',b.dataset.view===v));
+  document.querySelectorAll('.zone-pill').forEach(b=>{
+    const isActive=b.dataset.view===v;
+    b.classList.toggle('active',isActive);
+    const c=ZONE_COLORS[b.dataset.view]||'#888';
+    b.style.background=isActive?c:'var(--navy3,#1A2E45)';
+    b.style.borderColor=c;
+  });
+  render();
+}
+
+function setDay(d){
+  curDay=d;
+  document.querySelectorAll('.day-btn').forEach(b=>b.classList.toggle('active',+b.dataset.d===d));
+  render();
+}
+
+// Build day buttons
+const dayBtns=document.getElementById('dayBtns');
+dayBtns.innerHTML=DATE_LABELS.map((l,i)=>`<button class="day-btn${i===0?' active':''}" data-d="${i}" onclick="setDay(${i})">${l}</button>`).join('');
+
+render();
+</script>
+</body>
+</html>
